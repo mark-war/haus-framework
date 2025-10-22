@@ -79,7 +79,7 @@ const mockProperties: Property[] = [
     location: { lat: 25.0772, lng: 55.1391, address: "Dubai Marina" },
     amenities: ["Pool", "Gym", "Parking", "Concierge"],
     status: "sale" as const,
-    featured: false,
+    featured: true,
   },
   {
     id: "6",
