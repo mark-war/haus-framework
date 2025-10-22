@@ -1,21 +1,61 @@
 "use client";
 
-import EnhancedSearchBar from "components/EnhancedSearchBar";
+import HeroCarousel from "components/HeroCarousel";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getAreas, getProperties } from "services/properties.service";
-import { Bed, Bath, Maximize } from "lucide-react";
+import { Bed, Bath, Maximize, Tag, Award, Star } from "lucide-react";
 import { Property } from "models/types";
+import { HeroSlide } from "models/types";
 
 export default function HomePage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [areaQuery, setAreaQuery] = useState("");
   const [featuredProperties, setFeaturedProperties] = useState<Property[]>([]);
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
   const areas = getAreas();
 
-  // Fetch featured properties on mount
+  // Fetch hero slides from public folder
+  useEffect(() => {
+    const fetchHeroSlides = async () => {
+      try {
+        const response = await fetch("/heroSlides.json");
+        const data = await response.json();
+
+        // Map icon types to actual icon components
+        const slidesWithIcons = data.slides.map((slide: any) => {
+          let icon;
+          switch (slide.iconType) {
+            case "tag":
+              icon = <Tag className="w-6 h-6" />;
+              break;
+            case "award":
+              icon = <Award className="w-6 h-6" />;
+              break;
+            case "star":
+              icon = <Star className="w-6 h-6" />;
+              break;
+            default:
+              icon = undefined;
+          }
+          return {
+            ...slide,
+            icon,
+          };
+        });
+
+        setHeroSlides(slidesWithIcons);
+      } catch (error) {
+        console.error("Failed to load hero slides:", error);
+      }
+    };
+
+    fetchHeroSlides();
+  }, []);
+
+  // Fetch featured properties
   useEffect(() => {
     const fetchFeaturedProperties = async () => {
       const { items } = await getProperties();
@@ -27,6 +67,9 @@ export default function HomePage() {
   }, []);
 
   const handleSearch = ({ text, area }: { text: string; area: string }) => {
+    setSearchQuery(text);
+    setAreaQuery(area);
+
     const params = new URLSearchParams();
     if (text) params.set("q", text);
     if (area) params.set("area", area);
@@ -43,33 +86,14 @@ export default function HomePage() {
 
   return (
     <div className="relative">
-      {/* Hero Section with Floating Search - No separate Hero component */}
-      <section
-        className="relative bg-cover bg-center h-screen flex items-center justify-center"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1950&q=80')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black bg-opacity-40" />
-
-        <div className="relative z-10 text-center text-white px-6 max-w-4xl">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-            Find Your Dream Home
-          </h1>
-          <p className="text-xl md:text-2xl text-gray-200 mb-12">
-            Discover premium properties in Dubai's most sought-after locations
-          </p>
-
-          {/* Floating Search Bar */}
-          <EnhancedSearchBar
-            searchQuery={searchQuery}
-            areaQuery={areaQuery}
-            onSearch={handleSearch}
-            areas={areas}
-          />
-        </div>
-      </section>
+      {/* Hero Carousel Section */}
+      <HeroCarousel
+        onSearch={handleSearch}
+        searchQuery={searchQuery}
+        areaQuery={areaQuery}
+        areas={areas}
+        slides={heroSlides}
+      />
 
       {/* Featured Properties Section */}
       <section className="py-16 md:py-24 bg-gray-50">

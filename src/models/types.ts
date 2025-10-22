@@ -41,3 +41,26 @@ export interface NewsItem {
   author?: string; // optional author name
   image?: string; // optional featured image URL
 }
+
+export interface HeroSlide {
+  type: "search" | "promo" | "agent" | "news";
+  title: string;
+  subtitle: string;
+  image: string;
+  showSearch?: boolean;
+  badge?: string;
+  cta?: {
+    text: string;
+    link: string;
+  };
+  icon?: React.ReactNode;
+  iconType?: string;
+}
+
+export interface HeroCarouselProps {
+  onSearch: ({ text, area }: { text: string; area: string }) => void;
+  searchQuery: string;
+  areaQuery: string;
+  areas: string[];
+  slides?: HeroSlide[];
+}
